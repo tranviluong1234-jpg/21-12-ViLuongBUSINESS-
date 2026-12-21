@@ -16,6 +16,22 @@ jobs:
       - name: Checkout source
         uses: actions/checkout@v4
 
+      - name: Remove stale legacy notification resource from repository checkout
+        shell: bash
+        run: |
+          LEGACY="$(find android -type f -name 'notification_listener_config.xml' -print)"
+          if [ -n "$LEGACY" ]; then
+            echo "$LEGACY"
+            find android -type f -name 'notification_listener_config.xml' -delete
+            echo "Removed obsolete notification_listener_config.xml from this build workspace."
+          else
+            echo "No obsolete notification_listener_config.xml found."
+          fi
+          if grep -RIn --include='*.xml' 'android:notificationFilter' android/app/src/main/res 2>/dev/null; then
+            echo "::error::Obsolete android:notificationFilter still appears in Android resources."
+            exit 1
+          fi
+
       - name: Setup Node 22
         uses: actions/setup-node@v4
         with:

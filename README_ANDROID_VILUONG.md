@@ -77,3 +77,15 @@ actually emitted both `dist/index.html` and `dist/vl-native.js` before Gradle.
 A passing preflight is a static check, not a substitute for the Gradle build or
 testing on a physical phone. The APK is considered built only if the workflow
 successfully creates and uploads `app-debug.apk`.
+
+
+## Fix for stale GitHub repository resource (2026-12-21)
+
+Some earlier repository checkouts can still contain the obsolete file
+`android/app/src/main/res/xml/notification_listener_config.xml`, even when
+that file is absent from a newly uploaded ZIP. The GitHub workflow now removes
+that exact obsolete filename immediately after checkout. The Python preflight
+also performs the same cleanup as a second guard before parsing Android XML.
+This deletes only the obsolete resource file; it does not remove or disable
+`NotificationReaderService.java`, its AndroidManifest service declaration, or
+the notification listener permission binding.

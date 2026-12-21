@@ -13,6 +13,24 @@ def fail(message):
     errors.append(message)
     print(f"::error::{message}")
 
+# Clean the known obsolete resource before validating/building. Older GitHub
+# repository contents can retain this file when a ZIP is uploaded over an
+# existing tree; it is not part of the current source and is never needed.
+android_root = ROOT / "android"
+removed_legacy = []
+if android_root.exists():
+    for legacy in android_root.rglob("notification_listener_config.xml"):
+        try:
+            legacy.unlink()
+            removed_legacy.append(str(legacy.relative_to(ROOT)))
+        except OSError as exc:
+            fail(f"Cannot remove obsolete notification listener resource {legacy}: {exc}")
+if removed_legacy:
+    for name in removed_legacy:
+        print(f"::notice::Removed stale legacy Android resource: {name}")
+else:
+    print("Legacy notification listener resource cleanup: nothing to remove.")
+
 # Required source files.
 required = [
     "index.html", "public/vl-native.js", "package.json", "bun.lock",
