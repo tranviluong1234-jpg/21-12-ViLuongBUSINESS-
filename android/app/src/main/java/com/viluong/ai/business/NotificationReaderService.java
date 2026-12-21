@@ -1,7 +1,7 @@
 package com.viluong.ai.business;
 
 import android.app.Notification;
-import android.app.NotificationListenerService;
+import android.service.notification.NotificationListenerService;
 import android.service.notification.StatusBarNotification;
 import android.os.Bundle;
 import org.json.JSONObject;

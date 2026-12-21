@@ -488,7 +488,7 @@ public class MainActivity extends Activity implements SensorEventListener {
             open(new Intent(Intent.ACTION_DIAL, android.net.Uri.parse("tel:" + safe)));
         }
         @JavascriptInterface public void openCamera() { open(new Intent("android.media.action.IMAGE_CAPTURE")); }
-        @JavascriptInterface public void openHotspotSettings() { open(new Intent(Settings.ACTION_TETHER_SETTINGS)); }
+        @JavascriptInterface public void openHotspotSettings() { open(new Intent(Settings.ACTION_WIRELESS_SETTINGS)); }
         @JavascriptInterface public void setAlarm(int hour, int minute, String message) {
             Intent i = new Intent(AlarmClock.ACTION_SET_ALARM).putExtra(AlarmClock.EXTRA_HOUR, hour).putExtra(AlarmClock.EXTRA_MINUTES, minute).putExtra(AlarmClock.EXTRA_MESSAGE, message).putExtra(AlarmClock.EXTRA_SKIP_UI, false);
             i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK); open(i);

@@ -11,6 +11,7 @@ permissions:
 jobs:
   build-apk:
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
@@ -30,30 +31,30 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+          cache: gradle
 
       - name: Setup Android SDK
         uses: android-actions/setup-android@v4
-        with:
-          packages: platform-tools
 
       - name: Install Android SDK packages
-        run: sdkmanager "platforms;android-36" "build-tools;36.0.0"
+        run: |
+          yes | sdkmanager --licenses >/dev/null || true
+          sdkmanager --install "platform-tools" "platforms;android-36" "build-tools;36.0.0"
+
+      - name: Verify source before build
+        run: python3 tools/android_preflight.py
 
       - name: Install web dependencies
         run: bun install --frozen-lockfile
 
-      - name: Remove obsolete notification listener resource
-        shell: bash
-        run: |
-          # Older ZIPs/repository commits may leave this invalid resource behind.
-          find android -type f -name 'notification_listener_config.xml' -delete
-          if grep -RIn --include='*.xml' 'android:notificationFilter' android; then
-            echo "ERROR: obsolete android:notificationFilter attribute remains in Android resources."
-            exit 1
-          fi
-
       - name: Build web app
         run: bun run build
+
+      - name: Verify web bundle and native bridge
+        run: |
+          test -s dist/index.html
+          test -s dist/vl-native.js
+          grep -q 'VLBridge' dist/vl-native.js
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -61,7 +62,13 @@ jobs:
           gradle-version: '8.13'
 
       - name: Build debug APK
-        run: gradle -p android --no-daemon :app:assembleDebug
+        run: gradle -p android --no-daemon --stacktrace clean :app:assembleDebug
+
+      - name: Verify APK artifact
+        run: |
+          APK="android/app/build/outputs/apk/debug/app-debug.apk"
+          test -s "$APK"
+          ls -lh "$APK"
 
       - name: Upload APK
         uses: actions/upload-artifact@v4

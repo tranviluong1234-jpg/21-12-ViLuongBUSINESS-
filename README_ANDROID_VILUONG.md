@@ -63,3 +63,17 @@ Google Drive và Google Calendar vẫn chưa có OAuth client; nút tương ứn
 - Đã kiểm tra XML manifest/resources và JSON package.
 - Chưa thể chạy Vite/Gradle build thực tế trong môi trường hiện tại vì không có Bun, Gradle hoặc Android SDK cài sẵn và môi trường không tải dependencies được. GitHub Actions được bổ sung để thực hiện build trên runner có SDK.
 - Chưa kiểm thử trên điện thoại thật; quyền OEM (đặc biệt tự khởi chạy/chạy nền), giọng TTS và Speech Recognizer cần xác nhận trên máy thực tế.
+
+
+## Automated preflight
+
+GitHub Actions runs `python3 tools/android_preflight.py` before installing web
+dependencies. It checks required source files, Android XML, notification listener
+declarations, the previously reported invalid resource attribute, the two Java
+symbols involved in the earlier compiler errors, and parity between JavaScript
+bridge calls and the native dispatcher. The workflow then verifies that Vite
+actually emitted both `dist/index.html` and `dist/vl-native.js` before Gradle.
+
+A passing preflight is a static check, not a substitute for the Gradle build or
+testing on a physical phone. The APK is considered built only if the workflow
+successfully creates and uploads `app-debug.apk`.
