@@ -1,0 +1,6 @@
+{
+  "name": "Vĩ Lương Business – Preview",
+  "description": "Bản xem trước giao diện Liquid Glass và luồng nghiệp vụ Vĩ Lương Business với mock an toàn trên trình duyệt.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
